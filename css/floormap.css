@@ -1,0 +1,385 @@
+/* ==========================================================================
+   FloorMap Plugin – Estilos del visor interactivo de planos
+   ========================================================================== */
+
+/* ── Barra de herramientas ── */
+.fm-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    min-height: 52px;
+}
+
+/* ── Área de trabajo ── */
+.fm-workspace {
+    position: relative;
+}
+
+.fm-left-panel {
+    font-size: .875rem;
+}
+
+.fm-legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* ── Contenedor principal del plano ── */
+#fm-map-container {
+    position: relative;
+}
+
+/* ── Wrapper del plano (escala por zoom) ── */
+#fm-map-wrapper {
+    transform-origin: top left;
+    will-change: transform;
+    display: inline-block;
+}
+
+#fm-map-image {
+    display: block;
+    max-width: 100%;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/* ── Capa de ubicaciones ── */
+#fm-locations-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* ── Ubicación individual ── */
+.fm-location {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color .15s, box-shadow .15s, opacity .15s;
+    pointer-events: auto;
+    user-select: none;
+}
+
+.fm-location:hover {
+    box-shadow: 0 0 0 3px rgba(0, 120, 255, .35);
+    z-index: 10;
+}
+
+.fm-location.fm-selected {
+    box-shadow: 0 0 0 3px rgba(0, 120, 255, .7);
+    z-index: 20;
+}
+
+.fm-location.fm-dragging,
+.fm-location.fm-resizing {
+    opacity: .7;
+    cursor: grabbing;
+    z-index: 30;
+}
+
+/* Estado: verde – operativo */
+.fm-status-green {
+    background-color: rgba(40, 167, 69, .25);
+    border-color: #28a745;
+}
+
+.fm-status-green:hover {
+    background-color: rgba(40, 167, 69, .4);
+}
+
+/* Estado: amarillo – incidencias */
+.fm-status-yellow {
+    background-color: rgba(255, 193, 7, .25);
+    border-color: #ffc107;
+}
+
+.fm-status-yellow:hover {
+    background-color: rgba(255, 193, 7, .4);
+}
+
+/* Estado: rojo – crítico */
+.fm-status-red {
+    background-color: rgba(220, 53, 69, .25);
+    border-color: #dc3545;
+    animation: fm-blink 2s ease-in-out infinite;
+}
+
+.fm-status-red:hover {
+    background-color: rgba(220, 53, 69, .4);
+}
+
+@keyframes fm-blink {
+
+    0%,
+    100% {
+        border-color: #dc3545;
+    }
+
+    50% {
+        border-color: rgba(220, 53, 69, .4);
+    }
+}
+
+/* Estado: gris – sin activos */
+.fm-status-grey {
+    background-color: rgba(173, 181, 189, .2);
+    border-color: #adb5bd;
+    border-style: dashed;
+}
+
+.fm-status-grey:hover {
+    background-color: rgba(173, 181, 189, .35);
+    border-style: solid;
+}
+
+/* Resaltado de búsqueda */
+.fm-location.fm-highlight {
+    animation: fm-pulse 1s ease-in-out 2;
+}
+
+@keyframes fm-pulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 3px rgba(0, 120, 255, .7);
+    }
+
+    50% {
+        box-shadow: 0 0 0 8px rgba(0, 120, 255, .15);
+    }
+}
+
+/* ── Interior de la ubicación ── */
+.fm-location-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    height: 100%;
+    padding: 4px 6px;
+    overflow: hidden;
+}
+
+.fm-loc-icon {
+    font-size: .9em;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.fm-loc-name {
+    font-size: .7rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, .8);
+    color: #212529;
+}
+
+.fm-loc-code {
+    font-size: .6rem;
+    color: #495057;
+    white-space: nowrap;
+}
+
+/* Badge de tickets */
+.fm-ticket-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: #dc3545;
+    color: #fff;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: .65rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* ── Controles de edición ── */
+.fm-location.fm-editable {
+    cursor: grab;
+}
+
+.fm-delete-btn {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    background: rgba(220, 53, 69, .85);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    width: 18px;
+    height: 18px;
+    font-size: .8rem;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    z-index: 5;
+}
+
+.fm-editable .fm-delete-btn {
+    display: flex;
+}
+
+.fm-delete-btn:hover {
+    background: #dc3545;
+}
+
+.fm-resize-handle {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 14px;
+    height: 14px;
+    background: rgba(255, 255, 255, .8);
+    border: 2px solid #6c757d;
+    border-radius: 3px 0 0 0;
+    cursor: se-resize;
+    display: none;
+    z-index: 5;
+}
+
+.fm-editable .fm-resize-handle {
+    display: block;
+}
+
+/* ── Indicador "modo añadir" ── */
+.fm-add-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, .75);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: .8rem;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 50;
+}
+
+/* ── Panel de información lateral ── */
+#fm-info-panel-wrapper {
+    flex-shrink: 0;
+    transition: width .3s ease;
+    overflow: hidden;
+}
+
+.fm-info-panel {
+    width: 360px;
+    min-height: 0;
+}
+
+.fm-panel-header {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 5;
+}
+
+.fm-panel-body {
+    overflow-y: auto;
+    max-height: calc(100vh - 220px);
+}
+
+/* ── Tarjetas de activos ── */
+.fm-asset-group-title {
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: #6c757d;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 4px;
+}
+
+.fm-asset-card {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: .8rem;
+    transition: background .15s;
+}
+
+.fm-asset-card:hover {
+    background: #e9ecef;
+}
+
+.fm-asset-name {
+    font-size: .8rem;
+    word-break: break-word;
+}
+
+/* ── Tickets en el panel ── */
+.fm-ticket-item {
+    background: rgba(255, 193, 7, .1);
+    border-left: 3px solid #ffc107;
+    padding: 4px 6px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 4px;
+}
+
+/* ── Búsqueda ── */
+#fm-search-results {
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 200;
+    border-radius: 6px;
+    font-size: .85rem;
+}
+
+#fm-search-results .dropdown-item {
+    white-space: normal;
+}
+
+/* ── Página de administración ── */
+#buildings-accordion .accordion-button::after {
+    margin-left: 8px;
+}
+
+#buildings-accordion .accordion-button {
+    font-size: .95rem;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .fm-left-panel {
+        display: none !important;
+    }
+
+    .fm-info-panel {
+        width: 100vw !important;
+    }
+
+    #fm-info-panel-wrapper {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 300;
+        overflow-y: auto;
+        max-height: 60vh;
+    }
+}
